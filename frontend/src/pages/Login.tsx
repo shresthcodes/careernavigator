@@ -1,141 +1,205 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-react'
-import { authAPI } from '../services/api'
-import { useAuthStore } from '../store/authStore'
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { LogIn, Mail, Lock, Eye, EyeOff, Brain, Target, Briefcase, TrendingUp, Compass, CheckCircle, ArrowRight } from 'lucide-react';
+import api from '../services/api';
+import { useAuthStore } from '../store/authStore';
 
-const Login = () => {
-  const navigate = useNavigate()
-  const { login } = useAuthStore()
-  const [showPassword, setShowPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  })
+const perks = [
+  { icon: Brain, color: '#a78bfa', label: 'Career DNA Analysis', desc: 'Your personalized career map' },
+  { icon: Target, color: '#60a5fa', label: 'Skill Gap Tracker', desc: 'See exactly what to learn' },
+  { icon: Briefcase, color: '#34d399', label: 'Smart Job Matching', desc: '50+ platforms pre-searched' },
+  { icon: TrendingUp, color: '#fbbf24', label: 'AI Resume Bullets', desc: 'Gemini-powered suggestions' },
+];
+
+export default function Login() {
+  const navigate = useNavigate();
+  const login = useAuthStore((state) => state.login);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState<any>({});
+
+  const validateForm = () => {
+    const newErrors: any = {};
+    if (!formData.email.trim()) newErrors.email = 'Email is required';
+    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
+    if (!formData.password) newErrors.password = 'Password is required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
+    e.preventDefault();
+    if (!validateForm()) return;
+    setLoading(true);
     try {
-      const response = await authAPI.login(formData)
-      const { user, token } = response.data
-      login(user, token)
-      navigate('/dashboard')
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.')
+      const response = await api.post('/auth/login', formData);
+      login(response.data.user, response.data.token);
+      navigate('/dashboard');
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (errors[e.target.name]) setErrors({ ...errors, [e.target.name]: '' });
+  };
+
+  const inputStyle = {
+    width: '100%', paddingLeft: 44, paddingRight: 16, paddingTop: 12, paddingBottom: 12,
+    background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(124,58,237,0.25)',
+    borderRadius: 12, color: 'white', fontSize: 14, outline: 'none',
+    fontFamily: "'Plus Jakarta Sans', sans-serif",
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full"
-      >
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold mb-2">Welcome Back!</h1>
-          <p className="text-slate-600">Sign in to continue your career journey</p>
-        </div>
+    <div style={{ minHeight: '100vh', display: 'flex', background: 'linear-gradient(135deg, #0f0a2e 0%, #1a1040 40%, #0d0820 100%)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
 
-        <div className="card">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg"
-              >
-                {error}
-              </motion.div>
-            )}
+      {/* Left — Form */}
+      <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
+        style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 48px', position: 'relative', zIndex: 1 }}>
 
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '28px 28px', pointerEvents: 'none' }} />
+
+        <div style={{ width: '100%', maxWidth: 400, position: 'relative', zIndex: 1 }}>
+          {/* Logo */}
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 36, textDecoration: 'none' }}>
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(124,58,237,0.4)' }}>
+              <Compass style={{ width: 20, height: 20, color: 'white' }} />
+            </div>
+            <span style={{ color: 'white', fontSize: 18, fontWeight: 800 }}>CareerNavigator</span>
+          </Link>
+
+          <div style={{ marginBottom: 28 }}>
+            <h1 style={{ color: 'white', fontSize: 28, fontWeight: 900, margin: '0 0 6px', letterSpacing: '-0.5px' }}>Welcome Back</h1>
+            <p style={{ color: 'rgba(148,163,184,0.7)', fontSize: 14, margin: 0 }}>Continue your journey to success</p>
+          </div>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="input-field pl-10"
-                  placeholder="you@example.com"
-                />
+              <label style={{ color: 'rgba(196,181,253,0.8)', fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Email Address</label>
+              <div style={{ position: 'relative' }}>
+                <Mail style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: 'rgba(167,139,250,0.5)' }} />
+                <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" style={inputStyle} />
               </div>
+              {errors.email && <p style={{ color: '#f87171', fontSize: 12, marginTop: 4 }}>{errors.email}</p>}
             </div>
 
+            {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="input-field pl-10 pr-10"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <label style={{ color: 'rgba(196,181,253,0.8)', fontSize: 13, fontWeight: 600 }}>Password</label>
+                <Link to="/forgot-password" style={{ color: '#a78bfa', fontSize: 12, textDecoration: 'none' }}>Forgot password?</Link>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <Lock style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: 'rgba(167,139,250,0.5)' }} />
+                <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} placeholder="••••••••" style={{ ...inputStyle, paddingRight: 44 }} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(167,139,250,0.5)', padding: 0 }}>
+                  {showPassword ? <EyeOff style={{ width: 16, height: 16 }} /> : <Eye style={{ width: 16, height: 16 }} />}
                 </button>
               </div>
+              {errors.password && <p style={{ color: '#f87171', fontSize: 12, marginTop: 4 }}>{errors.password}</p>}
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center">
-                <input type="checkbox" className="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-                <span className="ml-2 text-sm text-slate-600">Remember me</span>
-              </label>
-              <a href="#" className="text-sm text-blue-600 hover:text-blue-700">
-                Forgot password?
-              </a>
+            {/* Remember me */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input type="checkbox" id="remember" style={{ width: 14, height: 14, accentColor: '#7c3aed' }} />
+              <label htmlFor="remember" style={{ color: 'rgba(148,163,184,0.6)', fontSize: 12 }}>Remember me for 30 days</label>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full btn-primary flex items-center justify-center space-x-2"
-            >
+            {/* Submit */}
+            <button type="submit" disabled={loading}
+              style={{ width: '100%', background: loading ? 'rgba(124,58,237,0.5)' : 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', padding: '13px 24px', borderRadius: 12, fontWeight: 800, fontSize: 15, border: 'none', cursor: loading ? 'not-allowed' : 'pointer', boxShadow: '0 8px 24px rgba(124,58,237,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
               {loading ? (
-                <div className="loading-spinner"></div>
+                <><div style={{ width: 16, height: 16, border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> Signing In...</>
               ) : (
-                <>
-                  <LogIn className="w-5 h-5" />
-                  <span>Sign In</span>
-                </>
+                <><LogIn style={{ width: 16, height: 16 }} /> Sign In</>
               )}
             </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-slate-600">
-              Don't have an account?{' '}
-              <Link to="/register" className="text-blue-600 hover:text-blue-700 font-semibold">
-                Sign up for free
-              </Link>
-            </p>
+          <p style={{ color: 'rgba(148,163,184,0.6)', fontSize: 13, textAlign: 'center', marginTop: 20 }}>
+            Don't have an account?{' '}
+            <Link to="/register" style={{ color: '#a78bfa', fontWeight: 700, textDecoration: 'none' }}>Create Account</Link>
+          </p>
+
+          <p style={{ textAlign: 'center', marginTop: 12 }}>
+            <Link to="/" style={{ color: 'rgba(148,163,184,0.4)', fontSize: 12, textDecoration: 'none' }}>← Back to Home</Link>
+          </p>
+        </div>
+      </motion.div>
+
+      {/* Right — Dark premium panel */}
+      <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
+        style={{ flex: 1, background: 'linear-gradient(135deg, rgba(124,58,237,0.15), rgba(15,10,40,0.95))', borderLeft: '1px solid rgba(124,58,237,0.15)', padding: '60px 56px', display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+
+        <motion.div animate={{ x: [-20, 20, -20], y: [-15, 15, -15] }} transition={{ duration: 14, repeat: Infinity }}
+          style={{ position: 'absolute', top: '-5%', right: '-5%', width: 400, height: 400, background: 'radial-gradient(circle, rgba(124,58,237,0.2), transparent 70%)', borderRadius: '50%', filter: 'blur(80px)', pointerEvents: 'none' }} />
+        <motion.div animate={{ x: [15, -15, 15], y: [10, -10, 10] }} transition={{ duration: 10, repeat: Infinity }}
+          style={{ position: 'absolute', bottom: '-5%', left: '-5%', width: 350, height: 350, background: 'radial-gradient(circle, rgba(96,165,250,0.12), transparent 70%)', borderRadius: '50%', filter: 'blur(80px)', pointerEvents: 'none' }} />
+
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 440 }}>
+          <h2 style={{ color: 'white', fontSize: 'clamp(28px, 3vw, 40px)', fontWeight: 900, margin: '0 0 12px', letterSpacing: '-0.5px', lineHeight: 1.15 }}>
+            Your career dashboard
+            <br />
+            <span style={{ background: 'linear-gradient(135deg, #a78bfa, #60a5fa, #34d399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              is waiting for you
+            </span>
+          </h2>
+          <p style={{ color: 'rgba(148,163,184,0.65)', fontSize: 15, lineHeight: 1.7, marginBottom: 36 }}>
+            Pick up right where you left off. Your skill gaps, job matches, and career roadmap are all ready.
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 40 }}>
+            {perks.map((p, i) => {
+              const Icon = p.icon;
+              return (
+                <motion.div key={i} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.08 }}
+                  whileHover={{ scale: 1.02, x: 4 }}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLElement).style.background = `${p.color}14`;
+                    (e.currentTarget as HTMLElement).style.border = `1px solid ${p.color}50`;
+                    (e.currentTarget as HTMLElement).style.boxShadow = `0 0 20px ${p.color}25, 0 0 40px ${p.color}10`;
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLElement).style.background = `${p.color}08`;
+                    (e.currentTarget as HTMLElement).style.border = `1px solid ${p.color}20`;
+                    (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+                  }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, background: `${p.color}08`, border: `1px solid ${p.color}20`, borderRadius: 14, padding: '12px 16px', cursor: 'default', transition: 'all 0.2s ease' }}>
+                  <div style={{ width: 38, height: 38, borderRadius: 10, background: `${p.color}18`, border: `1px solid ${p.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Icon style={{ width: 18, height: 18, color: p.color }} />
+                  </div>
+                  <div>
+                    <div style={{ color: 'white', fontSize: 13, fontWeight: 700 }}>{p.label}</div>
+                    <div style={{ color: 'rgba(148,163,184,0.55)', fontSize: 12 }}>{p.desc}</div>
+                  </div>
+                  <CheckCircle style={{ width: 14, height: 14, color: p.color, marginLeft: 'auto', flexShrink: 0 }} />
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* CTA to register */}
+          <div style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 16, padding: '20px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ color: 'white', fontSize: 14, fontWeight: 700, marginBottom: 2 }}>New here?</div>
+              <div style={{ color: 'rgba(148,163,184,0.6)', fontSize: 12 }}>Create a free account in 30 seconds</div>
+            </div>
+            <Link to="/register" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', padding: '10px 16px', borderRadius: 10, fontWeight: 700, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(124,58,237,0.4)' }}>
+              Sign Up Free <ArrowRight style={{ width: 13, height: 13 }} />
+            </Link>
           </div>
         </div>
       </motion.div>
-    </div>
-  )
-}
 
-export default Login
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } } input::placeholder { color: rgba(148,163,184,0.4); } input:focus { border-color: rgba(124,58,237,0.6) !important; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }`}</style>
+    </div>
+  );
+}

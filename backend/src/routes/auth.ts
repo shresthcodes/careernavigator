@@ -1,7 +1,7 @@
 import express from 'express'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { query } from '../utils/db'
+import { supabase } from '../utils/db'
 import { authMiddleware, AuthRequest } from '../middleware/auth'
 
 const router = express.Router()
@@ -11,9 +11,18 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body
 
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password required' })
+    }
+
     // Check if user exists
-    const existingUser = await query('SELECT * FROM users WHERE email = $1', [email])
-    if (existingUser.rows.length > 0) {
+    const { data: existing } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', email)
+      .single()
+
+    if (existing) {
       return res.status(400).json({ message: 'User already exists' })
     }
 
@@ -21,23 +30,23 @@ router.post('/register', async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10)
 
     // Create user
-    const result = await query(
-      'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email',
-      [name, email, hashedPassword]
-    )
+    const { data: user, error } = await supabase
+      .from('users')
+      .insert({ name, email, password: hashedPassword })
+      .select('id, name, email')
+      .single()
 
-    const user = result.rows[0]
+    if (error || !user) {
+      throw error || new Error('Failed to create user')
+    }
 
-    // Generate token
+    // Create empty profile
+    await supabase.from('profiles').insert({ user_id: user.id })
+
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '7d' })
 
     res.status(201).json({
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        profileComplete: false,
-      },
+      user: { id: user.id, name: user.name, email: user.email, profileComplete: false },
       token,
     })
   } catch (error) {
@@ -51,30 +60,34 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body
 
-    // Find user
-    const result = await query('SELECT * FROM users WHERE email = $1', [email])
-    if (result.rows.length === 0) {
+    const { data: user } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .single()
+
+    if (!user) {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
-    const user = result.rows[0]
-
-    // Check password
-    const isValidPassword = await bcrypt.compare(password, user.password)
-    if (!isValidPassword) {
+    const isValid = await bcrypt.compare(password, user.password)
+    if (!isValid) {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
-    // Generate token
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: '7d' })
 
+    // Check if profile has been filled (onboarding done)
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('college, career_goal, field_of_study')
+      .eq('user_id', user.id)
+      .single()
+
+    const profileComplete = !!(profile?.college || profile?.career_goal || profile?.field_of_study)
+
     res.json({
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        profileComplete: user.profile_complete || false,
-      },
+      user: { id: user.id, name: user.name, email: user.email, profileComplete },
       token,
     })
   } catch (error) {
@@ -84,17 +97,19 @@ router.post('/login', async (req, res) => {
 })
 
 // Get current user
-router.get('/profile', authMiddleware, async (req: AuthRequest, res) => {
+router.get('/me', authMiddleware, async (req: AuthRequest, res) => {
   try {
-    const result = await query('SELECT id, name, email, profile_complete FROM users WHERE id = $1', [req.userId])
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'User not found' })
-    }
+    const { data: user } = await supabase
+      .from('users')
+      .select('id, name, email, profile_complete')
+      .eq('id', req.userId)
+      .single()
 
-    res.json(result.rows[0])
+    if (!user) return res.status(404).json({ message: 'User not found' })
+
+    res.json(user)
   } catch (error) {
-    console.error('Get profile error:', error)
-    res.status(500).json({ message: 'Failed to get profile' })
+    res.status(500).json({ message: 'Failed to get user' })
   }
 })
 

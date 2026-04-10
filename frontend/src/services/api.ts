@@ -52,17 +52,24 @@ export const profileAPI = {
 // Career DNA APIs
 export const careerAPI = {
   getAssessment: () => api.get('/career/assessment'),
-  submitAssessment: (answers: any) => api.post('/career/assessment', answers),
+  submitAssessment: (answers: any) => api.post('/career/assessment', { answers }),
   getCareerDNA: () => api.get('/career/dna'),
   getCareerPaths: () => api.get('/career/paths'),
 }
 
 // Skill Gap APIs
 export const skillGapAPI = {
-  analyzeGap: (targetRole: string) => api.post('/skill-gap/analyze', { targetRole }),
-  getRoadmap: (userId: string) => api.get(`/skill-gap/roadmap/${userId}`),
-  updateProgress: (skillId: string, progress: number) =>
-    api.put(`/skill-gap/progress/${skillId}`, { progress }),
+  analyze: (data: { target_role: string; current_skills?: string; stream?: string }) =>
+    api.post('/skill-gap/analyze', data),
+  getLast: () => api.get('/skill-gap/last'),
+  completeSkill: (skill_name: string) => api.post('/skill-gap/complete-skill', { skill_name }),
+  getCompletedSkills: () => api.get('/skill-gap/completed-skills'),
+}
+
+// Resume AI APIs
+export const resumeAPI = {
+  getAIBullets: (data: { role: string; company?: string; context?: string }) =>
+    api.post('/resume/ai-bullets', data),
 }
 
 // Job APIs
@@ -70,13 +77,14 @@ export const jobAPI = {
   getJobs: (filters?: any) => api.get('/jobs', { params: filters }),
   getJobById: (id: string) => api.get(`/jobs/${id}`),
   getMatchedJobs: () => api.get('/jobs/matched'),
-  applyJob: (jobId: string) => api.post(`/jobs/${jobId}/apply`),
+  applyJob: (jobId: string, jobData?: any) => api.post(`/jobs/${jobId}/apply`, jobData || {}),
 }
 
 // Application APIs
 export const applicationAPI = {
   getApplications: () => api.get('/applications'),
   getApplicationById: (id: string) => api.get(`/applications/${id}`),
+  getStats: () => api.get('/applications/stats'),
   updateStatus: (id: string, status: string) =>
     api.put(`/applications/${id}/status`, { status }),
   addNotes: (id: string, notes: string) =>

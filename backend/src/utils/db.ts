@@ -1,10 +1,18 @@
-import { Pool } from 'pg'
+import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import dotenv from 'dotenv'
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-})
+// Load env here too so db.ts works regardless of import order
+dotenv.config()
 
-export const query = (text: string, params?: any[]) => pool.query(text, params)
+const supabaseUrl = process.env.SUPABASE_URL || ''
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 
-export default pool
+if (!supabaseUrl || !supabaseKey) {
+  console.warn('⚠️  Supabase credentials missing in .env')
+} else {
+  console.log('✅ Supabase connected:', supabaseUrl)
+}
+
+export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseKey)
+
+export default supabase

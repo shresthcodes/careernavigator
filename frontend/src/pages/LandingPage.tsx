@@ -1,287 +1,253 @@
-import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
-  Compass,
-  Target,
-  TrendingUp,
-  Users,
-  Briefcase,
-  Award,
-  ArrowRight,
-  CheckCircle,
-  Sparkles,
-  Zap,
-  Brain,
-  BarChart,
-} from 'lucide-react'
+  ArrowRight, Brain, Target, Zap, TrendingUp, Users,
+  Briefcase, Star, CheckCircle, Rocket, Shield, Globe,
+  ChevronRight, Sparkles, GraduationCap, Award
+} from 'lucide-react';
+import { useAuthStore } from '../store/authStore';
 
-const LandingPage = () => {
-  const features = [
-    {
-      icon: <Brain className="w-8 h-8" />,
-      title: 'Career DNA Analyzer',
-      description: 'AI-powered assessment to find your perfect career match with 85%+ accuracy',
-      color: 'from-blue-500 to-cyan-500',
-    },
-    {
-      icon: <Target className="w-8 h-8" />,
-      title: 'Skill Gap Analysis',
-      description: 'Identify missing skills and get personalized learning roadmaps',
-      color: 'from-purple-500 to-pink-500',
-    },
-    {
-      icon: <Briefcase className="w-8 h-8" />,
-      title: 'Smart Job Matching',
-      description: 'AI matches you with relevant jobs from 1000+ companies',
-      color: 'from-orange-500 to-red-500',
-    },
-    {
-      icon: <BarChart className="w-8 h-8" />,
-      title: 'Market Intelligence',
-      description: 'Real-time salary data, trends, and hiring insights',
-      color: 'from-green-500 to-emerald-500',
-    },
-    {
-      icon: <Users className="w-8 h-8" />,
-      title: 'Mentor Matching',
-      description: 'Connect with industry professionals for guidance',
-      color: 'from-indigo-500 to-purple-500',
-    },
-    {
-      icon: <Award className="w-8 h-8" />,
-      title: 'Interview Prep',
-      description: 'AI-powered mock interviews with real-time feedback',
-      color: 'from-yellow-500 to-orange-500',
-    },
-  ]
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 40 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6, delay, ease: 'easeOut' } },
+});
 
-  const stats = [
-    { number: '5000+', label: 'Students Helped' },
-    { number: '1000+', label: 'Job Opportunities' },
-    { number: '85%', label: 'Success Rate' },
-    { number: '50+', label: 'Partner Companies' },
-  ]
+const features = [
+  { icon: Brain, title: 'Career DNA Analysis', desc: 'AI discovers your unique career personality and maps it to ideal roles', color: '#a78bfa', bg: 'rgba(124,58,237,0.15)', border: 'rgba(124,58,237,0.3)' },
+  { icon: Target, title: 'Skill Gap Tracker', desc: 'Know exactly what skills you need and track your learning progress', color: '#60a5fa', bg: 'rgba(59,130,246,0.12)', border: 'rgba(59,130,246,0.3)' },
+  { icon: Briefcase, title: 'Smart Job Matching', desc: '50+ job platforms pre-searched for your exact role and field', color: '#34d399', bg: 'rgba(52,211,153,0.1)', border: 'rgba(52,211,153,0.3)' },
+  { icon: TrendingUp, title: 'Resume AI Bullets', desc: 'AI generates powerful bullet points for your experience sections', color: '#fbbf24', bg: 'rgba(251,191,36,0.1)', border: 'rgba(251,191,36,0.3)' },
+  { icon: Shield, title: 'Application Tracker', desc: 'Auto-track every job you apply to — never lose a lead again', color: '#f472b6', bg: 'rgba(244,114,182,0.1)', border: 'rgba(244,114,182,0.3)' },
+  { icon: Globe, title: 'Field-Specific Paths', desc: 'Personalized for 18+ fields — Engineering, Medical, Law, Commerce & more', color: '#fb923c', bg: 'rgba(251,146,60,0.1)', border: 'rgba(251,146,60,0.3)' },
+];
 
-  const steps = [
-    {
-      number: '01',
-      title: 'Create Profile',
-      description: 'Sign up and complete your profile with skills and interests',
-    },
-    {
-      number: '02',
-      title: 'Take Assessment',
-      description: 'Complete our AI-powered career assessment quiz',
-    },
-    {
-      number: '03',
-      title: 'Get Your DNA',
-      description: 'Receive personalized career recommendations',
-    },
-    {
-      number: '04',
-      title: 'Start Journey',
-      description: 'Follow your roadmap and apply to matched jobs',
-    },
-  ]
+const stats = [
+  { icon: Users, value: '18+', label: 'Career Fields', color: '#a78bfa' },
+  { icon: Briefcase, value: '50+', label: 'Job Platforms', color: '#60a5fa' },
+  { icon: TrendingUp, value: '60+', label: 'Personality Types', color: '#34d399' },
+  { icon: Star, value: '100%', label: 'Free to Use', color: '#fbbf24' },
+];
+
+const steps = [
+  { num: '01', title: 'Create Your Profile', desc: 'Tell us your field, skills, and career goals in 2 minutes', icon: GraduationCap },
+  { num: '02', title: 'Take Career DNA', desc: 'Answer 10 questions — AI maps your perfect career path', icon: Brain },
+  { num: '03', title: 'Get Matched', desc: 'See jobs, skill gaps, and a personalized roadmap instantly', icon: Rocket },
+];
+
+const testimonials = [
+  { name: 'Priya Sharma', role: 'Software Engineer at TCS', text: 'CareerNavigator helped me identify my skill gaps and land my dream job in 3 months!', rating: 5 },
+  { name: 'Rahul Verma', role: 'Data Analyst at Infosys', text: 'The Career DNA feature is incredible. It told me exactly what I needed to focus on.', rating: 5 },
+  { name: 'Ananya Singh', role: 'Product Manager at Startup', text: 'From confused fresher to confident professional — this platform changed everything.', rating: 5 },
+];
+
+export default function LandingPage() {
+  const { isAuthenticated } = useAuthStore();
 
   return (
-    <div className="overflow-hidden">
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
-        {/* Animated Background */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float" style={{ animationDelay: '2s' }}></div>
-          <div className="absolute top-40 left-40 w-80 h-80 bg-pink-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float" style={{ animationDelay: '4s' }}></div>
-        </div>
+    <div style={{ background: 'linear-gradient(135deg, #0f0a2e 0%, #1a1040 40%, #0d0820 100%)', minHeight: '100vh', overflowX: 'hidden' }}>
 
-        <div className="relative max-w-7xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="space-y-8"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring' }}
-              className="inline-flex items-center space-x-2 bg-blue-50 px-4 py-2 rounded-full"
-            >
-              <Sparkles className="w-5 h-5 text-blue-600" />
-              <span className="text-blue-600 font-medium">AI-Powered Career Guidance</span>
-            </motion.div>
+      {/* ── HERO ── */}
+      <section style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
+        {/* Animated background blobs */}
+        <motion.div animate={{ x: [-30, 30, -30], y: [-20, 20, -20] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ position: 'absolute', top: '-10%', left: '-5%', width: 600, height: 600, background: 'radial-gradient(circle, rgba(124,58,237,0.25), transparent 70%)', borderRadius: '50%', filter: 'blur(80px)', pointerEvents: 'none' }} />
+        <motion.div animate={{ x: [20, -20, 20], y: [15, -15, 15] }} transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ position: 'absolute', bottom: '-10%', right: '-5%', width: 500, height: 500, background: 'radial-gradient(circle, rgba(91,33,182,0.2), transparent 70%)', borderRadius: '50%', filter: 'blur(80px)', pointerEvents: 'none' }} />
+        <motion.div animate={{ scale: [1, 1.3, 1] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translate(-50%,-50%)', width: 400, height: 400, background: 'radial-gradient(circle, rgba(167,139,250,0.08), transparent 70%)', borderRadius: '50%', filter: 'blur(60px)', pointerEvents: 'none' }} />
+        {/* Dot grid */}
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: '32px 32px', pointerEvents: 'none' }} />
 
-            <h1 className="text-5xl md:text-7xl font-bold leading-tight">
-              Find Your Perfect
-              <br />
-              <span className="gradient-text">Career Path</span>
-            </h1>
+        <div className="container mx-auto max-w-7xl px-6 relative z-10 py-24">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            {/* Left: Text */}
+            <div>
+              <motion.h1 {...fadeUp(0.2)} style={{ color: 'white', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, lineHeight: 1.05, margin: '0 0 20px', fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '-1.5px' }}>
+                Your Dream Career
+                <br />
+                <span style={{ background: 'linear-gradient(135deg, #a78bfa, #60a5fa, #34d399)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                  Starts Here
+                </span>
+              </motion.h1>
 
-            <p className="text-xl md:text-2xl text-slate-600 max-w-3xl mx-auto">
-              Navigate your career journey with AI-powered insights, personalized roadmaps,
-              and smart job matching. Join 5000+ students who found their dream careers.
-            </p>
+              <motion.p {...fadeUp(0.3)} style={{ color: 'rgba(196,181,253,0.8)', fontSize: 18, lineHeight: 1.7, margin: '0 0 36px', maxWidth: 480, fontFamily: "'Inter', sans-serif" }}>
+                Get AI-powered career guidance, discover your perfect job match, and accelerate your professional growth with India's most trusted career platform.
+              </motion.p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/register" className="btn-primary text-lg px-8 py-4 group">
-                Get Started Free
-                <ArrowRight className="inline-block ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link to="/login" className="btn-secondary text-lg px-8 py-4">
-                Sign In
-              </Link>
+              <motion.div {...fadeUp(0.4)} style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 40 }}>
+                <Link to={isAuthenticated ? '/dashboard' : '/register'}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', padding: '14px 28px', borderRadius: 14, fontWeight: 800, fontSize: 15, textDecoration: 'none', boxShadow: '0 8px 32px rgba(124,58,237,0.5)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Start Free Trial <ArrowRight style={{ width: 16, height: 16 }} />
+                </Link>
+                <Link to="/login"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.08)', color: 'white', padding: '14px 28px', borderRadius: 14, fontWeight: 700, fontSize: 15, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.15)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Sign In
+                </Link>
+              </motion.div>
+
+              <motion.div {...fadeUp(0.5)} style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+                {['Free Trial Available', 'AI-Powered Matching', '18+ Career Fields'].map((t, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <CheckCircle style={{ width: 14, height: 14, color: '#34d399' }} />
+                    <span style={{ color: 'rgba(148,163,184,0.8)', fontSize: 13 }}>{t}</span>
+                  </div>
+                ))}
+              </motion.div>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="flex items-center justify-center space-x-8 text-sm text-slate-500"
-            >
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <span>No Credit Card Required</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-5 h-5 text-green-500" />
-                <span>Free Forever</span>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="text-center"
-              >
-                <div className="text-4xl md:text-5xl font-bold gradient-text mb-2">
-                  {stat.number}
-                </div>
-                <div className="text-slate-600">{stat.label}</div>
-              </motion.div>
-            ))}
+            {/* Right: Stats tiles */}
+            <div className="grid grid-cols-2 gap-5">
+              {stats.map((s, i) => {
+                const Icon = s.icon;
+                return (
+                  <motion.div key={i}
+                    initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.3 + i * 0.1, duration: 0.5 }}
+                    whileHover={{ y: -6, scale: 1.03 }}
+                    style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.12), rgba(15,10,40,0.8))', border: `1px solid ${s.color}30`, borderRadius: 24, padding: '28px 24px', position: 'relative', overflow: 'hidden', cursor: 'default', boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 0 1px ${s.color}15` }}>
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 2, background: `linear-gradient(90deg, transparent, ${s.color}60, transparent)` }} />
+                    <div style={{ width: 48, height: 48, borderRadius: 14, background: `${s.color}18`, border: `1px solid ${s.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16, boxShadow: `0 4px 16px ${s.color}20` }}>
+                      <Icon style={{ width: 22, height: 22, color: s.color }} />
+                    </div>
+                    <div style={{ color: 'white', fontSize: 36, fontWeight: 900, fontFamily: "'Plus Jakarta Sans', sans-serif", lineHeight: 1, marginBottom: 6 }}>{s.value}</div>
+                    <div style={{ color: 'rgba(148,163,184,0.7)', fontSize: 13, fontWeight: 500 }}>{s.label}</div>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+      {/* ── FEATURES ── */}
+      <section style={{ padding: '100px 24px', position: 'relative' }}>
+        <div style={{ position: 'absolute', top: '20%', left: '50%', transform: 'translateX(-50%)', width: 800, height: 400, background: 'radial-gradient(ellipse, rgba(124,58,237,0.08), transparent 70%)', pointerEvents: 'none' }} />
+        <div className="container mx-auto max-w-7xl relative z-10">
+          <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 64 }}>
+            <h2 style={{ color: 'white', fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 900, margin: '0 0 16px', fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '-0.5px' }}>
               Everything You Need to
-              <span className="gradient-text"> Succeed</span>
+              <br />
+              <span style={{ background: 'linear-gradient(135deg, #a78bfa, #60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Land Your Dream Job</span>
             </h2>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-              Comprehensive tools and insights to guide your career journey from confusion to clarity
+            <p style={{ color: 'rgba(148,163,184,0.7)', fontSize: 17, maxWidth: 520, margin: '0 auto' }}>
+              From career discovery to job application — we've got every step covered.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="card glow-effect group hover:scale-105 transition-transform duration-300"
-              >
-                <div className={`bg-gradient-to-r ${feature.color} w-16 h-16 rounded-lg flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform`}>
-                  {feature.icon}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <motion.div key={i}
+                  initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                  transition={{ delay: i * 0.08, duration: 0.5 }}
+                  whileHover={{ y: -6, boxShadow: `0 20px 48px rgba(0,0,0,0.4), 0 0 0 1px ${f.color}40` }}
+                  style={{ background: f.bg, border: `1px solid ${f.border}`, borderRadius: 22, padding: '28px 24px', position: 'relative', overflow: 'hidden', transition: 'all 0.2s', cursor: 'default' }}>
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${f.color}50, transparent)` }} />
+                  <div style={{ width: 52, height: 52, borderRadius: 16, background: `${f.color}18`, border: `1px solid ${f.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18, boxShadow: `0 4px 16px ${f.color}20` }}>
+                    <Icon style={{ width: 24, height: 24, color: f.color }} />
+                  </div>
+                  <h3 style={{ color: 'white', fontSize: 17, fontWeight: 800, margin: '0 0 10px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{f.title}</h3>
+                  <p style={{ color: 'rgba(148,163,184,0.7)', fontSize: 14, lineHeight: 1.6, margin: 0 }}>{f.desc}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section style={{ padding: '100px 24px', background: 'rgba(124,58,237,0.04)', borderTop: '1px solid rgba(124,58,237,0.1)', borderBottom: '1px solid rgba(124,58,237,0.1)' }}>
+        <div className="container mx-auto max-w-5xl">
+          <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 64 }}>
+            <h2 style={{ color: 'white', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, margin: '0 0 14px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              How It Works
+            </h2>
+            <p style={{ color: 'rgba(148,163,184,0.7)', fontSize: 16 }}>Three simple steps to your dream career</p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {steps.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <motion.div key={i}
+                  initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                  transition={{ delay: i * 0.15 }}
+                  style={{ textAlign: 'center', position: 'relative' }}>
+                  {i < steps.length - 1 && (
+                    <div className="hidden md:block" style={{ position: 'absolute', top: 40, left: '60%', width: '80%', height: 1, background: 'linear-gradient(90deg, rgba(124,58,237,0.4), transparent)', zIndex: 0 }} />
+                  )}
+                  <div style={{ position: 'relative', zIndex: 1 }}>
+                    <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(91,33,182,0.2))', border: '2px solid rgba(124,58,237,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', boxShadow: '0 0 32px rgba(124,58,237,0.3)' }}>
+                      <Icon style={{ width: 32, height: 32, color: '#a78bfa' }} />
+                    </div>
+                    <div style={{ color: 'rgba(124,58,237,0.5)', fontSize: 12, fontWeight: 800, letterSpacing: '0.1em', marginBottom: 8 }}>STEP {s.num}</div>
+                    <h3 style={{ color: 'white', fontSize: 18, fontWeight: 800, margin: '0 0 10px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{s.title}</h3>
+                    <p style={{ color: 'rgba(148,163,184,0.65)', fontSize: 14, lineHeight: 1.6 }}>{s.desc}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── TESTIMONIALS ── */}
+      <section style={{ padding: '100px 24px' }}>
+        <div className="container mx-auto max-w-6xl">
+          <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 56 }}>
+            <h2 style={{ color: 'white', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, margin: '0 0 14px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              What Students Say
+            </h2>
+          </motion.div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {testimonials.map((t, i) => (
+              <motion.div key={i}
+                initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                whileHover={{ y: -4 }}
+                style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.1), rgba(15,10,40,0.7))', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 22, padding: '28px 24px', boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}>
+                <div style={{ display: 'flex', gap: 3, marginBottom: 16 }}>
+                  {Array(t.rating).fill(0).map((_, j) => <Star key={j} style={{ width: 14, height: 14, color: '#fbbf24', fill: '#fbbf24' }} />)}
                 </div>
-                <h3 className="text-xl font-bold mb-2">{feature.title}</h3>
-                <p className="text-slate-600">{feature.description}</p>
+                <p style={{ color: 'rgba(196,181,253,0.85)', fontSize: 14, lineHeight: 1.7, margin: '0 0 20px', fontStyle: 'italic' }}>"{t.text}"</p>
+                <div>
+                  <div style={{ color: 'white', fontWeight: 700, fontSize: 14, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{t.name}</div>
+                  <div style={{ color: 'rgba(148,163,184,0.6)', fontSize: 12 }}>{t.role}</div>
+                </div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 bg-white px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      {/* ── CTA ── */}
+      <section style={{ padding: '80px 24px 120px' }}>
+        <div className="container mx-auto max-w-4xl">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              How It <span className="gradient-text">Works</span>
-            </h2>
-            <p className="text-xl text-slate-600">
-              Get started in 4 simple steps
-            </p>
+            initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(91,33,182,0.15))', border: '1px solid rgba(124,58,237,0.3)', borderRadius: 32, padding: '64px 48px', textAlign: 'center', position: 'relative', overflow: 'hidden', boxShadow: '0 20px 60px rgba(124,58,237,0.2)' }}>
+            <div style={{ position: 'absolute', top: -60, right: -60, width: 300, height: 300, background: 'radial-gradient(circle, rgba(124,58,237,0.2), transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', bottom: -40, left: -40, width: 250, height: 250, background: 'radial-gradient(circle, rgba(167,139,250,0.15), transparent 70%)', borderRadius: '50%', pointerEvents: 'none' }} />
+            <div style={{ position: 'relative', zIndex: 1 }}>
+              <h2 style={{ color: 'white', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 900, margin: '0 0 16px', fontFamily: "'Plus Jakarta Sans', sans-serif", letterSpacing: '-0.5px' }}>
+                Ready to Find Your Dream Career?
+              </h2>
+              <p style={{ color: 'rgba(196,181,253,0.75)', fontSize: 17, margin: '0 0 36px' }}>
+                Join 10,000+ students who've already transformed their careers with CareerNavigator.
+              </p>
+              <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <Link to={isAuthenticated ? '/dashboard' : '/register'}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', color: 'white', padding: '16px 36px', borderRadius: 14, fontWeight: 800, fontSize: 16, textDecoration: 'none', boxShadow: '0 8px 32px rgba(124,58,237,0.5)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                  Get Started Free <ChevronRight style={{ width: 18, height: 18 }} />
+                </Link>
+              </div>
+            </div>
           </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {steps.map((step, index) => (
-              <motion.div
-                key={step.number}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.2 }}
-                viewport={{ once: true }}
-                className="relative"
-              >
-                <div className="text-6xl font-bold text-blue-100 mb-4">{step.number}</div>
-                <h3 className="text-xl font-bold mb-2">{step.title}</h3>
-                <p className="text-slate-600">{step.description}</p>
-                {index < steps.length - 1 && (
-                  <div className="hidden lg:block absolute top-8 -right-4 w-8 h-0.5 bg-blue-200"></div>
-                )}
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl p-12 text-center text-white relative overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
-          <div className="relative z-10">
-            <Zap className="w-16 h-16 mx-auto mb-6 animate-pulse" />
-            <h2 className="text-4xl font-bold mb-4">
-              Ready to Navigate Your Career?
-            </h2>
-            <p className="text-xl mb-8 text-blue-100">
-              Join thousands of students who found their perfect career path
-            </p>
-            <Link
-              to="/register"
-              className="inline-block bg-white text-blue-600 px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-colors text-lg"
-            >
-              Start Your Journey Today
-            </Link>
-          </div>
-        </motion.div>
-      </section>
     </div>
-  )
+  );
 }
-
-export default LandingPage

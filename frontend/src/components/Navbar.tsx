@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Compass, Menu, X, User, LogOut } from 'lucide-react'
+import { Compass, Menu, X, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { useAuthStore } from '../store/authStore'
 
@@ -16,81 +16,87 @@ const Navbar = () => {
         { name: 'Skill Gap', path: '/skill-gap' },
         { name: 'Jobs', path: '/jobs' },
         { name: 'Applications', path: '/applications' },
+        { name: 'Resume', path: '/resume-builder' },
       ]
     : [
-        { name: 'Features', path: '/#features' },
-        { name: 'How It Works', path: '/#how-it-works' },
-        { name: 'About', path: '/#about' },
+        { name: 'Features', path: '/features' },
+        { name: 'How It Works', path: '/how-it-works' },
+        { name: 'About', path: '/about' },
       ]
 
+  const navStyle: React.CSSProperties = {
+    position: 'sticky',
+    top: 0,
+    zIndex: 50,
+    background: 'rgba(10, 6, 24, 0.85)',
+    backdropFilter: 'blur(20px)',
+    WebkitBackdropFilter: 'blur(20px)',
+    borderBottom: '1px solid rgba(124, 58, 237, 0.2)',
+    fontFamily: "'Inter', sans-serif",
+  }
+
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className="sticky top-0 z-50 glass border-b border-white/20"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+    <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.4 }} style={navStyle}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 64 }}>
+
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 group">
-            <motion.div
-              whileHover={{ rotate: 360 }}
-              transition={{ duration: 0.6 }}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 p-2 rounded-lg"
-            >
-              <Compass className="w-6 h-6 text-white" />
+          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
+            <motion.div whileHover={{ rotate: 15, scale: 1.1 }} transition={{ duration: 0.3 }}
+              style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 16px rgba(124,58,237,0.5)' }}>
+              <Compass style={{ width: 18, height: 18, color: 'white' }} />
             </motion.div>
-            <span className="text-xl font-bold gradient-text">CareerNavigator</span>
+            <span style={{ fontSize: 18, fontWeight: 800, fontFamily: "'Plus Jakarta Sans', sans-serif", background: 'linear-gradient(135deg, #c4b5fd, #a78bfa, #7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', letterSpacing: '-0.3px' }}>
+              CareerNavigator
+            </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`relative font-medium transition-colors ${
-                  location.pathname === link.path
-                    ? 'text-blue-600'
-                    : 'text-slate-600 hover:text-blue-600'
-                }`}
-              >
-                {link.name}
-                {location.pathname === link.path && (
-                  <motion.div
-                    layoutId="navbar-indicator"
-                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-blue-600"
-                  />
-                )}
-              </Link>
-            ))}
+          {/* Desktop Nav Links */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} className="hidden md:flex">
+            {navLinks.map((link) => {
+              const active = location.pathname === link.path
+              return (
+                <Link key={link.path} to={link.path}
+                  style={{
+                    padding: '6px 14px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: active ? 600 : 500,
+                    color: active ? '#c4b5fd' : 'rgba(203,213,225,0.75)',
+                    background: active ? 'rgba(124,58,237,0.15)' : 'transparent',
+                    border: active ? '1px solid rgba(124,58,237,0.3)' : '1px solid transparent',
+                    transition: 'all 0.15s', letterSpacing: '0.01em',
+                    boxShadow: active ? '0 0 12px rgba(124,58,237,0.2)' : 'none',
+                  }}
+                  onMouseEnter={e => { if (!active) { (e.currentTarget as HTMLElement).style.color = '#e2e8f0'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)' } }}
+                  onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLElement).style.color = 'rgba(203,213,225,0.75)'; (e.currentTarget as HTMLElement).style.background = 'transparent' } }}>
+                  {link.name}
+                </Link>
+              )
+            })}
           </div>
 
-          {/* Auth Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* Auth section */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} className="hidden md:flex">
             {isAuthenticated ? (
               <>
-                <Link
-                  to="/profile"
-                  className="flex items-center space-x-2 text-slate-600 hover:text-blue-600 transition-colors"
-                >
-                  <User className="w-5 h-5" />
-                  <span>{user?.name}</span>
+                <Link to="/profile" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+                  <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: 12, fontWeight: 700, boxShadow: '0 0 12px rgba(124,58,237,0.4)', flexShrink: 0, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                    {user?.name?.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() || 'U'}
+                  </div>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'rgba(203,213,225,0.9)' }}>{user?.name?.split(' ')[0] || 'User'}</span>
                 </Link>
-                <button
-                  onClick={logout}
-                  className="flex items-center space-x-2 text-slate-600 hover:text-red-600 transition-colors"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span>Logout</span>
+                <button onClick={logout}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8, padding: '6px 12px', cursor: 'pointer', color: '#f87171', fontSize: 13, fontWeight: 500, transition: 'all 0.15s' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.15)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(239,68,68,0.4)' }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.08)'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(239,68,68,0.2)' }}>
+                  <LogOut style={{ width: 14, height: 14 }} />
+                  Logout
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="btn-secondary">
+                <Link to="/login" style={{ padding: '7px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600, color: '#a78bfa', background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.25)', transition: 'all 0.15s' }}>
                   Login
                 </Link>
-                <Link to="/register" className="btn-primary">
+                <Link to="/register" style={{ padding: '7px 18px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 700, color: 'white', background: 'linear-gradient(135deg, #7c3aed, #5b21b6)', boxShadow: '0 4px 16px rgba(124,58,237,0.35)', transition: 'all 0.15s', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                   Get Started
                 </Link>
               </>
@@ -98,76 +104,32 @@ const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <button onClick={() => setIsOpen(!isOpen)} className="md:hidden"
+            style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: 8, cursor: 'pointer', color: '#a78bfa' }}>
+            {isOpen ? <X style={{ width: 20, height: 20 }} /> : <Menu style={{ width: 20, height: 20 }} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* Mobile menu */}
       {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          className="md:hidden border-t border-slate-200 bg-white"
-        >
-          <div className="px-4 py-4 space-y-3">
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                onClick={() => setIsOpen(false)}
-                className={`block px-4 py-2 rounded-lg transition-colors ${
-                  location.pathname === link.path
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:bg-slate-50'
-                }`}
-              >
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+          style={{ borderTop: '1px solid rgba(124,58,237,0.2)', background: 'rgba(10,6,24,0.95)', padding: '12px 24px 16px' }}>
+          {navLinks.map(link => {
+            const active = location.pathname === link.path
+            return (
+              <Link key={link.path} to={link.path} onClick={() => setIsOpen(false)}
+                style={{ display: 'block', padding: '10px 14px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: active ? 600 : 400, color: active ? '#c4b5fd' : 'rgba(203,213,225,0.7)', background: active ? 'rgba(124,58,237,0.15)' : 'transparent', marginBottom: 4 }}>
                 {link.name}
               </Link>
-            ))}
-            {isAuthenticated ? (
-              <>
-                <Link
-                  to="/profile"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-50"
-                >
-                  Profile
-                </Link>
-                <button
-                  onClick={() => {
-                    logout()
-                    setIsOpen(false)
-                  }}
-                  className="w-full text-left px-4 py-2 rounded-lg text-red-600 hover:bg-red-50"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2 rounded-lg text-center bg-white border-2 border-blue-600 text-blue-600"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setIsOpen(false)}
-                  className="block px-4 py-2 rounded-lg text-center bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-          </div>
+            )
+          })}
+          {isAuthenticated && (
+            <button onClick={() => { logout(); setIsOpen(false) }}
+              style={{ width: '100%', textAlign: 'left', padding: '10px 14px', borderRadius: 8, background: 'none', border: 'none', cursor: 'pointer', color: '#f87171', fontSize: 14, marginTop: 4 }}>
+              Logout
+            </button>
+          )}
         </motion.div>
       )}
     </motion.nav>

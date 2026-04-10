@@ -14,22 +14,47 @@ interface AuthState {
   login: (user: User, token: string) => void
   logout: () => void
   updateUser: (user: Partial<User>) => void
+  initializeAuth: () => void
+}
+
+// Load auth data from localStorage on initialization
+const loadAuthFromStorage = () => {
+  try {
+    const token = localStorage.getItem('token')
+    const userStr = localStorage.getItem('user')
+    
+    if (token && userStr) {
+      const user = JSON.parse(userStr)
+      return { user, token, isAuthenticated: true }
+    }
+  } catch (error) {
+    console.error('Error loading auth from storage:', error)
+  }
+  return { user: null, token: null, isAuthenticated: false }
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  token: null,
-  isAuthenticated: false,
+  ...loadAuthFromStorage(),
   login: (user, token) => {
     set({ user, token, isAuthenticated: true })
-    localStorage.setItem('auth-storage', JSON.stringify({ user, token, isAuthenticated: true }))
+    localStorage.setItem('token', token)
+    localStorage.setItem('user', JSON.stringify(user))
   },
   logout: () => {
     set({ user: null, token: null, isAuthenticated: false })
-    localStorage.removeItem('auth-storage')
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
   },
   updateUser: (userData) =>
-    set((state) => ({
-      user: state.user ? { ...state.user, ...userData } : null,
-    })),
+    set((state) => {
+      const updatedUser = state.user ? { ...state.user, ...userData } : null
+      if (updatedUser) {
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+      }
+      return { user: updatedUser }
+    }),
+  initializeAuth: () => {
+    const authData = loadAuthFromStorage()
+    set(authData)
+  },
 }))
