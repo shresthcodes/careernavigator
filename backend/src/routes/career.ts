@@ -146,9 +146,10 @@ router.get('/assessment', authMiddleware, async (req: AuthRequest, res) => {
 
 function getFallbackResults(answers: any) {
   const field = (answers.stream || answers.field || answers._field_of_study || '').toLowerCase()
+  console.log('🔍 Backend fallback for field:', field) // DEBUG
   
-  // Field-specific fallback careers
-  if (field.includes('law') || field.includes('legal')) {
+  // Field-specific fallback careers (check for keywords in the field string)
+  if (field.includes('law') || field.includes('legal') || field.includes('llb') || field.includes('advocate')) {
     return [
       { career: 'Advocate', match: 85, salary: '₹5-20 LPA', growth: 'High', skills: ['Legal Research', 'Drafting', 'Litigation', 'IPC'], reason: 'Core law career with strong growth' },
       { career: 'Corporate Lawyer', match: 78, salary: '₹8-30 LPA', growth: 'Very High', skills: ['Contract Law', 'M&A', 'Compliance', 'Negotiation'], reason: 'High-paying corporate legal work' },

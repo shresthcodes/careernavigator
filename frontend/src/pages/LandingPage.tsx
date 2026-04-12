@@ -1,4 +1,9 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import StatsMarquee from '../components/StatsMarquee';
+import CompanyLogos from '../components/CompanyLogos';
+import FAQSection from '../components/FAQSection';
+import BeforeAfter from '../components/BeforeAfter';
+import CareerFieldSelector from '../components/CareerFieldSelector';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, Brain, Target, Zap, TrendingUp, Users,
@@ -17,8 +22,8 @@ const features = [
   { icon: Target, title: 'Skill Gap Tracker', desc: 'Know exactly what skills you need and track your learning progress', color: '#60a5fa', bg: 'rgba(59,130,246,0.12)', border: 'rgba(59,130,246,0.3)' },
   { icon: Briefcase, title: 'Smart Job Matching', desc: '50+ job platforms pre-searched for your exact role and field', color: '#34d399', bg: 'rgba(52,211,153,0.1)', border: 'rgba(52,211,153,0.3)' },
   { icon: TrendingUp, title: 'Resume AI Bullets', desc: 'AI generates powerful bullet points for your experience sections', color: '#fbbf24', bg: 'rgba(251,191,36,0.1)', border: 'rgba(251,191,36,0.3)' },
-  { icon: Shield, title: 'Application Tracker', desc: 'Auto-track every job you apply to — never lose a lead again', color: '#f472b6', bg: 'rgba(244,114,182,0.1)', border: 'rgba(244,114,182,0.3)' },
-  { icon: Globe, title: 'Field-Specific Paths', desc: 'Personalized for 18+ fields — Engineering, Medical, Law, Commerce & more', color: '#fb923c', bg: 'rgba(251,146,60,0.1)', border: 'rgba(251,146,60,0.3)' },
+  { icon: Shield, title: 'Application Tracker', desc: 'Auto-track every job you apply to � never lose a lead again', color: '#f472b6', bg: 'rgba(244,114,182,0.1)', border: 'rgba(244,114,182,0.3)' },
+  { icon: Globe, title: 'Field-Specific Paths', desc: 'Personalized for 18+ fields � Engineering, Medical, Law, Commerce & more', color: '#fb923c', bg: 'rgba(251,146,60,0.1)', border: 'rgba(251,146,60,0.3)' },
 ];
 
 const stats = [
@@ -30,14 +35,14 @@ const stats = [
 
 const steps = [
   { num: '01', title: 'Create Your Profile', desc: 'Tell us your field, skills, and career goals in 2 minutes', icon: GraduationCap },
-  { num: '02', title: 'Take Career DNA', desc: 'Answer 10 questions — AI maps your perfect career path', icon: Brain },
+  { num: '02', title: 'Take Career DNA', desc: 'Answer 10 questions � AI maps your perfect career path', icon: Brain },
   { num: '03', title: 'Get Matched', desc: 'See jobs, skill gaps, and a personalized roadmap instantly', icon: Rocket },
 ];
 
 const testimonials = [
   { name: 'Priya Sharma', role: 'Software Engineer at TCS', text: 'CareerNavigator helped me identify my skill gaps and land my dream job in 3 months!', rating: 5 },
   { name: 'Rahul Verma', role: 'Data Analyst at Infosys', text: 'The Career DNA feature is incredible. It told me exactly what I needed to focus on.', rating: 5 },
-  { name: 'Ananya Singh', role: 'Product Manager at Startup', text: 'From confused fresher to confident professional — this platform changed everything.', rating: 5 },
+  { name: 'Ananya Singh', role: 'Product Manager at Startup', text: 'From confused fresher to confident professional � this platform changed everything.', rating: 5 },
 ];
 
 export default function LandingPage() {
@@ -46,7 +51,7 @@ export default function LandingPage() {
   return (
     <div style={{ background: 'linear-gradient(135deg, #0f0a2e 0%, #1a1040 40%, #0d0820 100%)', minHeight: '100vh', overflowX: 'hidden' }}>
 
-      {/* ── HERO ── */}
+      {/* -- HERO -- */}
       <section style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
         {/* Animated background blobs */}
         <motion.div animate={{ x: [-30, 30, -30], y: [-20, 20, -20] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
@@ -120,7 +125,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── FEATURES ── */}
+      {/* -- STATS MARQUEE -- */}
+      <StatsMarquee />
+
+      {/* -- FEATURES -- */}
       <section style={{ padding: '100px 24px', position: 'relative' }}>
         <div style={{ position: 'absolute', top: '20%', left: '50%', transform: 'translateX(-50%)', width: 800, height: 400, background: 'radial-gradient(ellipse, rgba(124,58,237,0.08), transparent 70%)', pointerEvents: 'none' }} />
         <div className="container mx-auto max-w-7xl relative z-10">
@@ -131,7 +139,7 @@ export default function LandingPage() {
               <span style={{ background: 'linear-gradient(135deg, #a78bfa, #60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Land Your Dream Job</span>
             </h2>
             <p style={{ color: 'rgba(148,163,184,0.7)', fontSize: 17, maxWidth: 520, margin: '0 auto' }}>
-              From career discovery to job application — we've got every step covered.
+              From career discovery to job application � we've got every step covered.
             </p>
           </motion.div>
 
@@ -157,7 +165,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
+      {/* -- BEFORE/AFTER -- */}
+      <BeforeAfter />
+
+      {/* -- HOW IT WORKS -- */}
       <section style={{ padding: '100px 24px', background: 'rgba(124,58,237,0.04)', borderTop: '1px solid rgba(124,58,237,0.1)', borderBottom: '1px solid rgba(124,58,237,0.1)' }}>
         <div className="container mx-auto max-w-5xl">
           <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 64 }}>
@@ -193,7 +204,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
+      {/* -- CAREER FIELD SELECTOR -- */}
+      <CareerFieldSelector />
+
+      {/* -- TESTIMONIALS -- */}
       <section style={{ padding: '100px 24px' }}>
         <div className="container mx-auto max-w-6xl">
           <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 56 }}>
@@ -222,7 +236,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── CTA ── */}
+      {/* -- COMPANY LOGOS -- */}
+      <CompanyLogos />
+
+      {/* -- FAQ -- */}
+      <FAQSection />
+
+      {/* -- CTA -- */}
       <section style={{ padding: '80px 24px 120px' }}>
         <div className="container mx-auto max-w-4xl">
           <motion.div
@@ -251,3 +271,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+

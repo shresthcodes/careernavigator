@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useSpring } from 'framer-motion'
 import { Compass, Menu, X, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { useAuthStore } from '../store/authStore'
@@ -8,6 +8,8 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
   const location = useLocation()
   const { isAuthenticated, user, logout } = useAuthStore()
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30 })
 
   const navLinks = isAuthenticated
     ? [
@@ -37,6 +39,15 @@ const Navbar = () => {
 
   return (
     <motion.nav initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.4 }} style={navStyle}>
+      {/* Scroll Progress Bar */}
+      <motion.div style={{
+        position: 'absolute', top: 0, left: 0, right: 0, height: 3,
+        background: 'linear-gradient(90deg, #7c3aed, #a78bfa, #60a5fa)',
+        transformOrigin: '0%',
+        scaleX,
+        boxShadow: '0 0 10px rgba(167,139,250,0.6)',
+        zIndex: 100,
+      }} />
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 64 }}>
 

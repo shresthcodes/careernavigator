@@ -218,6 +218,7 @@ const CareerDNA = () => {
         ])
         if (profileRes.status === 'fulfilled') {
           const field = profileRes.value.data?.field_of_study || ''
+          console.log('🎯 User field_of_study:', field) // DEBUG
           setFieldStudy(field)
           setQuestions(getQuestionsForField(field))
         } else {
@@ -261,11 +262,108 @@ const CareerDNA = () => {
       updateUser({ career_dna: { results: finalResults, completedAt: new Date().toISOString() } } as any)
     } catch {
       await new Promise(r => setTimeout(r, 3200))
-      setResults([
-        { career: 'Software Engineer', match: 88, salary: '₹8-25 LPA', growth: 'Very High', skills: ['React', 'Node.js', 'DSA'], reason: 'Strong problem-solving & building instinct' },
-        { career: 'Product Manager', match: 74, salary: '₹12-35 LPA', growth: 'High', skills: ['Strategy', 'Analytics', 'Agile'], reason: 'Leadership + analytical balance' },
-        { career: 'Data Scientist', match: 61, salary: '₹10-30 LPA', growth: 'High', skills: ['Python', 'ML', 'SQL'], reason: 'Research & analytical mindset' },
-      ])
+      // Field-specific fallback based on user's stream
+      const field = fieldStudy.toLowerCase()
+      console.log('🔍 Checking field for fallback:', field) // DEBUG
+      
+      if (field.includes('law') || field.includes('legal')) {
+        setResults([
+          { career: 'Advocate', match: 85, salary: '₹5-20 LPA', growth: 'High', skills: ['Legal Research', 'Drafting', 'Litigation'], reason: 'Core law career with strong growth', path: 'Complete LLB → Clear Bar Exam → Practice' },
+          { career: 'Corporate Lawyer', match: 78, salary: '₹8-30 LPA', growth: 'Very High', skills: ['Contract Law', 'M&A', 'Compliance'], reason: 'High-paying corporate legal work', path: 'LLB → Join law firm → Specialize in corporate' },
+          { career: 'Legal Advisor', match: 70, salary: '₹6-18 LPA', growth: 'High', skills: ['Advisory', 'Risk Assessment', 'Documentation'], reason: 'Consulting role with flexible work', path: 'LLB → Gain experience → Advisory role' },
+        ])
+      } else if (field.includes('medical') || field.includes('mbbs') || field.includes('health')) {
+        setResults([
+          { career: 'Doctor/Physician', match: 90, salary: '₹8-40 LPA', growth: 'Very High', skills: ['Clinical Skills', 'Diagnosis', 'Patient Care'], reason: 'Core medical career', path: 'MBBS → Internship → MD/Practice' },
+          { career: 'Healthcare Manager', match: 72, salary: '₹6-20 LPA', growth: 'High', skills: ['Hospital Management', 'Healthcare IT', 'Administration'], reason: 'Management track in healthcare', path: 'Medical degree → MBA/MHA → Management role' },
+          { career: 'Pharmacist', match: 68, salary: '₹4-12 LPA', growth: 'Medium', skills: ['Pharmacology', 'Drug Dispensing', 'Patient Counseling'], reason: 'Stable healthcare career', path: 'B.Pharm → License → Hospital/Retail pharmacy' },
+        ])
+      } else if (field.includes('mass communication') || field.includes('media') || field.includes('journalism')) {
+        setResults([
+          { career: 'Journalist', match: 85, salary: '₹4-15 LPA', growth: 'High', skills: ['Writing', 'Research', 'Interviewing'], reason: 'Core media career', path: 'BJMC → Internship → News organization' },
+          { career: 'Content Creator', match: 78, salary: '₹5-20 LPA', growth: 'Very High', skills: ['Video Production', 'Social Media', 'SEO'], reason: 'High-growth digital media', path: 'Build portfolio → Start channel → Monetize' },
+          { career: 'PR Manager', match: 70, salary: '₹6-18 LPA', growth: 'High', skills: ['Communication', 'Brand Management', 'Crisis Management'], reason: 'Corporate communications role', path: 'Degree → PR agency → Corporate PR' },
+        ])
+      } else if (field.includes('commerce') || field.includes('finance') || field.includes('bcom') || field.includes('bba')) {
+        setResults([
+          { career: 'Chartered Accountant', match: 88, salary: '₹8-30 LPA', growth: 'Very High', skills: ['Accounting', 'Taxation', 'Audit'], reason: 'Top commerce career', path: 'B.Com → CA Foundation → Articleship → CA Final' },
+          { career: 'Financial Analyst', match: 80, salary: '₹6-20 LPA', growth: 'High', skills: ['Excel', 'Financial Modeling', 'Valuation'], reason: 'Strong finance career', path: 'Commerce degree → CFA/MBA → Analyst role' },
+          { career: 'Business Analyst', match: 72, salary: '₹7-18 LPA', growth: 'High', skills: ['Data Analysis', 'SQL', 'Business Strategy'], reason: 'Bridge between business and tech', path: 'BBA/B.Com → Learn analytics → Corporate role' },
+        ])
+      } else if (field.includes('civil services') || field.includes('upsc') || field.includes('ias') || field.includes('ips') || field.includes('government')) {
+        setResults([
+          { career: 'IAS Officer', match: 92, salary: '₹56K-2.5L/month', growth: 'Very High', skills: ['General Knowledge', 'Current Affairs', 'Essay Writing'], reason: 'Top administrative position', path: 'Graduate → UPSC Prelims → Mains → Interview' },
+          { career: 'IPS Officer', match: 85, salary: '₹56K-2.25L/month', growth: 'Very High', skills: ['Law & Order', 'Leadership', 'Physical Fitness'], reason: 'Police administration career', path: 'Graduate → UPSC → IPS training' },
+          { career: 'State PCS Officer', match: 78, salary: '₹40K-1.5L/month', growth: 'High', skills: ['State Affairs', 'Administration', 'Public Policy'], reason: 'State-level administration', path: 'Graduate → State PSC exam → Training' },
+        ])
+      } else if (field.includes('agriculture') || field.includes('agri')) {
+        setResults([
+          { career: 'Agricultural Officer', match: 85, salary: '₹4-12 LPA', growth: 'High', skills: ['Crop Management', 'Soil Science', 'Farm Management'], reason: 'Government agriculture role', path: 'B.Sc Agriculture → State exams → Officer' },
+          { career: 'Food Scientist', match: 75, salary: '₹5-15 LPA', growth: 'High', skills: ['Food Technology', 'Quality Control', 'R&D'], reason: 'Food industry career', path: 'B.Sc Food Tech → Industry/Research' },
+          { career: 'Agri Entrepreneur', match: 68, salary: '₹6-25 LPA', growth: 'Very High', skills: ['Business', 'Farming', 'Marketing'], reason: 'Own agribusiness', path: 'Agriculture degree → Start farm/agritech' },
+        ])
+      } else if (field.includes('education') || field.includes('teaching') || field.includes('b.ed')) {
+        setResults([
+          { career: 'School Teacher', match: 88, salary: '₹3-10 LPA', growth: 'Medium', skills: ['Teaching Methods', 'Subject Knowledge', 'Classroom Management'], reason: 'Core teaching career', path: 'B.Ed → CTET/TET → School job' },
+          { career: 'Professor', match: 80, salary: '₹6-20 LPA', growth: 'High', skills: ['Research', 'Higher Education', 'Subject Expertise'], reason: 'College/university teaching', path: 'Masters → PhD → NET/SET → Professor' },
+          { career: 'Education Consultant', match: 72, salary: '₹5-18 LPA', growth: 'High', skills: ['Curriculum Design', 'EdTech', 'Training'], reason: 'Educational advisory role', path: 'B.Ed → Experience → Consulting' },
+        ])
+      } else if (field.includes('design') || field.includes('ui') || field.includes('ux') || field.includes('graphic')) {
+        setResults([
+          { career: 'UI/UX Designer', match: 88, salary: '₹6-20 LPA', growth: 'Very High', skills: ['Figma', 'User Research', 'Prototyping'], reason: 'High-demand design career', path: 'Design degree → Portfolio → Product companies' },
+          { career: 'Graphic Designer', match: 78, salary: '₹4-15 LPA', growth: 'High', skills: ['Photoshop', 'Illustrator', 'Branding'], reason: 'Visual design career', path: 'Design course → Freelance/Agency' },
+          { career: 'Product Designer', match: 72, salary: '₹8-25 LPA', growth: 'Very High', skills: ['Design Thinking', 'Prototyping', 'User Testing'], reason: 'End-to-end product design', path: 'Design degree → Product companies' },
+        ])
+      } else if (field.includes('hotel') || field.includes('hospitality') || field.includes('bhm')) {
+        setResults([
+          { career: 'Hotel Manager', match: 85, salary: '₹5-18 LPA', growth: 'High', skills: ['Hotel Operations', 'Customer Service', 'Management'], reason: 'Core hospitality career', path: 'BHM → Hotel internship → Management' },
+          { career: 'Chef', match: 78, salary: '₹4-20 LPA', growth: 'High', skills: ['Culinary Arts', 'Menu Planning', 'Kitchen Management'], reason: 'Creative culinary career', path: 'Culinary course → Kitchen experience → Chef' },
+          { career: 'Event Manager', match: 70, salary: '₹5-15 LPA', growth: 'High', skills: ['Event Planning', 'Coordination', 'Vendor Management'], reason: 'Dynamic events career', path: 'Hospitality degree → Event companies' },
+        ])
+      } else if (field.includes('sports') || field.includes('physical education') || field.includes('bped')) {
+        setResults([
+          { career: 'Sports Coach', match: 88, salary: '₹4-15 LPA', growth: 'High', skills: ['Coaching', 'Sports Psychology', 'Training Methods'], reason: 'Develop athletes', path: 'BPEd → Coaching certification → Academy/School' },
+          { career: 'Fitness Trainer', match: 78, salary: '₹3-12 LPA', growth: 'High', skills: ['Fitness Training', 'Nutrition', 'Exercise Science'], reason: 'Health & fitness career', path: 'Sports degree → Certification → Gym/Personal training' },
+          { career: 'Sports Manager', match: 70, salary: '₹6-20 LPA', growth: 'High', skills: ['Sports Management', 'Marketing', 'Event Organization'], reason: 'Business side of sports', path: 'Sports degree → MBA → Sports organizations' },
+        ])
+      } else if (field.includes('social work') || field.includes('ngo') || field.includes('bsw')) {
+        setResults([
+          { career: 'Social Worker', match: 90, salary: '₹3-10 LPA', growth: 'Medium', skills: ['Community Work', 'Counseling', 'Project Management'], reason: 'Direct community impact', path: 'BSW → NGO/Government programs' },
+          { career: 'NGO Manager', match: 78, salary: '₹5-15 LPA', growth: 'High', skills: ['Program Management', 'Fundraising', 'Leadership'], reason: 'Lead social initiatives', path: 'Social work degree → NGO experience → Management' },
+          { career: 'Policy Analyst', match: 70, salary: '₹6-18 LPA', growth: 'High', skills: ['Policy Research', 'Analysis', 'Advocacy'], reason: 'Influence social policy', path: 'Social sciences → Research → Policy organizations' },
+        ])
+      } else if (field.includes('defence') || field.includes('nda') || field.includes('army') || field.includes('navy') || field.includes('air force')) {
+        setResults([
+          { career: 'Army Officer', match: 92, salary: '₹56K-2L/month', growth: 'High', skills: ['Leadership', 'Physical Fitness', 'Tactical Skills'], reason: 'Serve the nation', path: 'NDA/CDS → Training → Commission' },
+          { career: 'Navy Officer', match: 85, salary: '₹56K-2L/month', growth: 'High', skills: ['Navigation', 'Maritime Operations', 'Leadership'], reason: 'Naval service career', path: 'NDA/CDS → Naval Academy → Commission' },
+          { career: 'Air Force Officer', match: 80, salary: '₹56K-2.2L/month', growth: 'High', skills: ['Aviation', 'Technical Skills', 'Leadership'], reason: 'Aviation & defense', path: 'NDA/CDS/AFCAT → Training → Commission' },
+        ])
+      } else if (field.includes('fine arts') || field.includes('bfa') || field.includes('painting') || field.includes('sculpture')) {
+        setResults([
+          { career: 'Artist', match: 90, salary: '₹3-20 LPA', growth: 'Medium', skills: ['Painting', 'Sculpture', 'Creativity'], reason: 'Creative expression career', path: 'BFA → Exhibitions → Gallery representation' },
+          { career: 'Art Director', match: 78, salary: '₹6-25 LPA', growth: 'High', skills: ['Visual Direction', 'Team Leadership', 'Concept Development'], reason: 'Lead creative projects', path: 'Fine arts → Agency/Film industry' },
+          { career: 'Art Teacher', match: 70, salary: '₹4-12 LPA', growth: 'Medium', skills: ['Teaching', 'Art History', 'Techniques'], reason: 'Teach art to students', path: 'BFA → B.Ed → School/College' },
+        ])
+      } else if (field.includes('paramedical') || field.includes('physiotherapy') || field.includes('radiology')) {
+        setResults([
+          { career: 'Physiotherapist', match: 88, salary: '₹4-15 LPA', growth: 'High', skills: ['Rehabilitation', 'Anatomy', 'Patient Care'], reason: 'Healthcare rehabilitation', path: 'BPT → License → Hospital/Clinic' },
+          { career: 'Radiologist Technician', match: 78, salary: '₹3-10 LPA', growth: 'Medium', skills: ['Radiology', 'Medical Imaging', 'Equipment Operation'], reason: 'Medical imaging career', path: 'B.Sc Radiology → Hospital job' },
+          { career: 'Lab Technician', match: 70, salary: '₹3-8 LPA', growth: 'Medium', skills: ['Lab Testing', 'Medical Equipment', 'Analysis'], reason: 'Medical laboratory work', path: 'BMLT → Hospital/Diagnostic center' },
+        ])
+      } else if (field.includes('diploma') || field.includes('iti') || field.includes('vocational')) {
+        setResults([
+          { career: 'Electrician', match: 85, salary: '₹3-10 LPA', growth: 'Medium', skills: ['Electrical Work', 'Wiring', 'Safety'], reason: 'Essential technical skill', path: 'ITI Electrician → Apprenticeship → Job/Business' },
+          { career: 'Mechanical Technician', match: 78, salary: '₹3-12 LPA', growth: 'Medium', skills: ['Machine Operation', 'Maintenance', 'Repair'], reason: 'Hands-on technical work', path: 'ITI/Diploma → Industry job' },
+          { career: 'Supervisor', match: 70, salary: '₹4-15 LPA', growth: 'High', skills: ['Team Management', 'Technical Knowledge', 'Quality Control'], reason: 'Lead technical teams', path: 'Diploma → Experience → Supervisor role' },
+        ])
+      } else {
+        // Default engineering/tech fallback
+        setResults([
+          { career: 'Software Engineer', match: 88, salary: '₹8-25 LPA', growth: 'Very High', skills: ['React', 'Node.js', 'DSA'], reason: 'Strong problem-solving & building instinct', path: 'Learn coding → Build projects → Apply to companies' },
+          { career: 'Product Manager', match: 74, salary: '₹12-35 LPA', growth: 'High', skills: ['Strategy', 'Analytics', 'Agile'], reason: 'Leadership + analytical balance', path: 'Tech/Business degree → Product role → PM' },
+          { career: 'Data Scientist', match: 61, salary: '₹10-30 LPA', growth: 'High', skills: ['Python', 'ML', 'SQL'], reason: 'Research & analytical mindset', path: 'Learn Python/ML → Projects → Data roles' },
+        ])
+      }
     } finally {
       if (procTimer.current) clearInterval(procTimer.current)
       setState('results')
@@ -296,6 +394,7 @@ const CareerDNA = () => {
   }
 
   const retake = () => {
+    console.log('🔄 Retaking assessment, clearing old results') // DEBUG
     setState('landing')
     setCurrentQ(0)
     setAnswers({})
@@ -778,19 +877,23 @@ const CareerDNA = () => {
             </div>
 
             {/* Section F — Actions */}
-            <div style={{ background: 'linear-gradient(135deg, #0f0a2e 0%, #1a1040 40%, #0d0820 100%)', padding: '32px 24px', borderTop: '1px solid rgba(124,58,237,0.1)', textAlign: 'center' }}>
-              <div style={{ maxWidth: 400, margin: '0 auto' }}>
+            <div style={{ background: 'linear-gradient(135deg, #0f0a2e 0%, #1a1040 40%, #0d0820 100%)', padding: '40px 24px', borderTop: '1px solid rgba(124,58,237,0.1)', textAlign: 'center' }}>
+              <div style={{ maxWidth: 500, margin: '0 auto' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: 8 }}>
                   <CheckCircle className="w-4 h-4" style={{ color: '#34d399' }} />
                   <span style={{ color: 'rgba(148,163,184,0.7)', fontSize: 14 }}>Results saved to your profile</span>
                 </div>
-                <p style={{ color: 'rgba(148,163,184,0.45)', fontSize: 12, marginBottom: 16 }}>You can retake the assessment anytime</p>
-                <button onClick={retake}
-                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '12px 28px', color: 'rgba(196,181,253,0.8)', fontSize: 14, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, transition: 'all 0.15s' }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(124,58,237,0.2)'; (e.currentTarget as HTMLElement).style.color = '#c4b5fd'; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.05)'; (e.currentTarget as HTMLElement).style.color = 'rgba(196,181,253,0.8)'; }}>
-                  <RotateCcw className="w-4 h-4" /> Retake Assessment
-                </button>
+                <p style={{ color: 'rgba(148,163,184,0.45)', fontSize: 13, marginBottom: 20 }}>
+                  Not satisfied with results? You can retake the assessment anytime
+                </p>
+                <motion.button onClick={retake} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                  style={{ background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(91,33,182,0.3))', border: '1.5px solid rgba(124,58,237,0.5)', borderRadius: 14, padding: '14px 32px', color: 'white', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, transition: 'all 0.2s', boxShadow: '0 4px 16px rgba(124,58,237,0.2)' }}>
+                  <RotateCcw className="w-4 h-4" />
+                  Retake Assessment
+                </motion.button>
+                <p style={{ color: 'rgba(148,163,184,0.35)', fontSize: 11, marginTop: 12 }}>
+                  Your current field: {fieldLabel || 'Not set'}
+                </p>
               </div>
             </div>
 

@@ -42,12 +42,7 @@ const growthData = [
   { quarter: 'Apr', students: 100 },
 ];
 
-const team = [
-  { name: 'Shresth Pandey', role: 'Founder & Developer', field: 'B.Tech CSE · Full Stack Dev', color: '#a78bfa' },
-  { name: 'Team Member', role: 'UI/UX Designer', field: 'Design & Frontend', color: '#60a5fa' },
-  { name: 'Team Member', role: 'Backend Engineer', field: 'Node.js · Supabase', color: '#34d399' },
-  { name: 'Team Member', role: 'AI/ML Engineer', field: 'Gemini AI · Python', color: '#fbbf24' },
-];
+
 
 const maxStudents = Math.max(...growthData.map(d => d.students));
 
@@ -240,35 +235,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* ── TEAM ── */}
-      <section style={{ padding: '80px 24px' }}>
-        <div className="container mx-auto max-w-5xl">
-          <motion.div {...fadeUp(0)} style={{ textAlign: 'center', marginBottom: 52 }}>
-            <h2 style={{ color: 'white', fontSize: 'clamp(26px, 3.5vw, 44px)', fontWeight: 900, margin: '0 0 12px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-              Meet the Team
-            </h2>
-            <p style={{ color: 'rgba(148,163,184,0.65)', fontSize: 15 }}>Passionate people building the future of career guidance</p>
-          </motion.div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {team.map((t, i) => (
-              <motion.div key={i}
-                initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                whileHover={{ y: -5 }}
-                style={{ background: `${t.color}10`, border: `1px solid ${t.color}20`, borderRadius: 20, padding: '24px 20px', textAlign: 'center', position: 'relative', overflow: 'hidden', transition: 'all 0.2s' }}>
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 1, background: `linear-gradient(90deg, transparent, ${t.color}50, transparent)` }} />
-                {/* Avatar */}
-                <div style={{ width: 64, height: 64, borderRadius: '50%', background: `linear-gradient(135deg, ${t.color}40, ${t.color}20)`, border: `2px solid ${t.color}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', fontSize: 22, fontWeight: 900, color: t.color, fontFamily: "'Plus Jakarta Sans', sans-serif", boxShadow: `0 0 20px ${t.color}25` }}>
-                  {t.name.charAt(0)}
-                </div>
-                <div style={{ color: 'white', fontSize: 15, fontWeight: 800, margin: '0 0 4px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{t.name}</div>
-                <div style={{ color: t.color, fontSize: 12, fontWeight: 700, marginBottom: 6 }}>{t.role}</div>
-                <div style={{ color: 'rgba(148,163,184,0.55)', fontSize: 11 }}>{t.field}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* ── CTA ── */}
       <section style={{ padding: '60px 24px 100px' }}>
